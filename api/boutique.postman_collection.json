@@ -1,0 +1,71 @@
+{
+  "info": {
+    "name": "Boutique Rhin & Roues",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "cartToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "GET products",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+        "const d = pm.response.json();",
+        "pm.test('Prix en centimes', () => pm.expect(d[0].prices).to.have.property('currency_minor_unit'));"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/wp-json/wc/store/v1/products" }
+    },
+    {
+      "name": "GET cart",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+        "pm.test('Cart-Token present', () => pm.expect(pm.response.headers.has('Cart-Token')).to.be.true);",
+        "pm.collectionVariables.set('cartToken', pm.response.headers.get('Cart-Token'));"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/wp-json/wc/store/v1/cart" }
+    },
+    {
+      "name": "POST cart add-item",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Statut 200 ou 201', () => pm.expect([200, 201]).to.include(pm.response.code));",
+        "pm.test('Le panier contient 1 article', () => pm.expect(pm.response.json().items_count).to.eql(1));",
+        "if (pm.response.headers.has('Cart-Token')) { pm.collectionVariables.set('cartToken', pm.response.headers.get('Cart-Token')); }"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Cart-Token", "value": "{{cartToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"id\": 12, \"quantity\": 1}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/wp-json/wc/store/v1/cart/add-item"
+      }
+    },
+    {
+      "name": "POST checkout",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+        "pm.test('Commande creee', () => pm.expect(pm.response.json()).to.have.property('order_id'));",
+        "pm.test('Paiement par virement', () => pm.expect(pm.response.json().payment_method).to.eql('bacs'));"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Cart-Token", "value": "{{cartToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"billing_address\": {\"first_name\": \"Test\", \"last_name\": \"Client\", \"address_1\": \"1 rue Exemple\", \"city\": \"Strasbourg\", \"postcode\": \"67000\", \"country\": \"FR\", \"email\": \"client@example.com\", \"phone\": \"0600000000\"}, \"shipping_address\": {\"first_name\": \"Test\", \"last_name\": \"Client\", \"address_1\": \"1 rue Exemple\", \"city\": \"Strasbourg\", \"postcode\": \"67000\", \"country\": \"FR\"}, \"payment_method\": \"bacs\", \"payment_data\": []}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/wp-json/wc/store/v1/checkout"
+      }
+    },
+    {
+      "name": "GET orders sans cle",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Statut 401 (acces refuse sans cle)', () => pm.response.to.have.status(401));"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/wp-json/wc/v3/orders" }
+    }
+  ]
+}
