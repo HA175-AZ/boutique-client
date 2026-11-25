@@ -29,6 +29,7 @@ services:
       - ./sauvegardes:/sauvegardes
       - ./scripts:/scripts
       - ./images:/images
+      - ./theme/rhin-roues:/var/www/html/wp-content/themes/rhin-roues
   mailpit:
     image: axllent/mailpit
     ports: ["8026:8025"]
