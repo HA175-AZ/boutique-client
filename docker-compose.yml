@@ -28,6 +28,7 @@ services:
       - wp_data:/var/www/html
       - ./sauvegardes:/sauvegardes
       - ./scripts:/scripts
+      - ./images:/images
   mailpit:
     image: axllent/mailpit
     ports: ["8026:8025"]
