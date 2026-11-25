@@ -1,4 +1,4 @@
-{
+﻿{
   "info": {
     "name": "Boutique Rhin & Roues",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -39,7 +39,7 @@
           { "key": "Cart-Token", "value": "{{cartToken}}" },
           { "key": "Content-Type", "value": "application/json" }
         ],
-        "body": { "mode": "raw", "raw": "{\"id\": 12, \"quantity\": 1}", "options": { "raw": { "language": "json" } } },
+        "body": { "mode": "raw", "raw": "{\"id\\": 11, \"quantity\": 1}", "options": { "raw": { "language": "json" } } },
         "url": "{{baseUrl}}/wp-json/wc/store/v1/cart/add-item"
       }
     },
