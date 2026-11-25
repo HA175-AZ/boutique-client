@@ -4,16 +4,29 @@
   "settings": {
     "color": {
       "palette": [
-        { "slug": "rouge-gres", "name": "Rouge gr?s", "color": "#B5412F" },
+        { "slug": "rouge-gres", "name": "Rouge grès", "color": "#B5412F" },
         { "slug": "vert-sapin", "name": "Vert sapin", "color": "#1F4D3A" },
-        { "slug": "creme", "name": "Cr?me", "color": "#F6F1E7" },
+        { "slug": "creme", "name": "Crème", "color": "#F6F1E7" },
         { "slug": "blanc", "name": "Blanc", "color": "#FFFFFF" }
       ]
     },
     "typography": {
       "fontFamilies": [
-        { "slug": "titres", "name": "Titres", "fontFamily": "'Bricolage Grotesque', 'Segoe UI', sans-serif" },
-        { "slug": "texte", "name": "Texte", "fontFamily": "Inter, 'Segoe UI', sans-serif" }
+        {
+          "slug": "titres", "name": "Titres",
+          "fontFamily": "'Bricolage Grotesque', 'Segoe UI', sans-serif",
+          "fontFace": [
+            { "fontFamily": "Bricolage Grotesque", "fontWeight": "700", "fontStyle": "normal", "fontDisplay": "swap", "src": ["file:./assets/fonts/bricolage-700.woff2"] }
+          ]
+        },
+        {
+          "slug": "texte", "name": "Texte",
+          "fontFamily": "Inter, 'Segoe UI', sans-serif",
+          "fontFace": [
+            { "fontFamily": "Inter", "fontWeight": "400", "fontStyle": "normal", "fontDisplay": "swap", "src": ["file:./assets/fonts/inter-400.woff2"] },
+            { "fontFamily": "Inter", "fontWeight": "700", "fontStyle": "normal", "fontDisplay": "swap", "src": ["file:./assets/fonts/inter-700.woff2"] }
+          ]
+        }
       ]
     }
   },
@@ -21,7 +34,7 @@
     "color": { "background": "var(--wp--preset--color--creme)", "text": "var(--wp--preset--color--vert-sapin)" },
     "typography": { "fontFamily": "var(--wp--preset--font-family--texte)", "fontSize": "1.25rem", "lineHeight": "1.7" },
     "elements": {
-      "heading": { "typography": { "fontFamily": "var(--wp--preset--font-family--titres)" }, "color": { "text": "var(--wp--preset--color--vert-sapin)" } },
+      "heading": { "typography": { "fontFamily": "var(--wp--preset--font-family--titres)", "fontWeight": "700" }, "color": { "text": "var(--wp--preset--color--vert-sapin)" } },
       "link": { "color": { "text": "var(--wp--preset--color--rouge-gres)" } },
       "button": { "color": { "background": "var(--wp--preset--color--rouge-gres)", "text": "var(--wp--preset--color--blanc)" } }
     }
