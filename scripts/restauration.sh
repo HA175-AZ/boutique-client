@@ -19,7 +19,8 @@ if [ "$OLD_URL" != "$NEW_URL" ]; then
 fi
 
 wp plugin install woocommerce --activate
-wp theme install twentytwentyfive --activate
+wp theme install twentytwentyfive
+wp theme activate rhin-roues
 wp language core install fr_FR --activate
 wp language plugin install woocommerce fr_FR
 docker compose run --rm -T cli tar -xzf "/sauvegardes/$MEDIAS" -C /var/www/html/wp-content
