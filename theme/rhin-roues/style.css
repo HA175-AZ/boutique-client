@@ -4,3 +4,12 @@ Template: twentytwentyfive
 Version: 1.0
 Description: Theme enfant aux couleurs de la boutique Rhin & Roues
 */
+
+.rr-bandeau {
+  background: #1F4D3A;
+  color: #F6F1E7;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  font-weight: 600;
+  margin: 1rem 0;
+}
