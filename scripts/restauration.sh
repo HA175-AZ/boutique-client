@@ -23,6 +23,7 @@ wp theme install twentytwentyfive --activate
 wp language core install fr_FR --activate
 wp language plugin install woocommerce fr_FR
 docker compose run --rm -T cli tar -xzf "/sauvegardes/$MEDIAS" -C /var/www/html/wp-content
+wp eval-file /scripts/mailpit.php
 wp rewrite flush
 
 echo "Restauration terminee : $NEW_URL"
