@@ -22,12 +22,14 @@ if [ "$OLD_URL" != "$NEW_URL" ]; then
 fi
 
 wp plugin install woocommerce --activate
+wp plugin install woocommerce-gateway-stripe --activate
 wp theme install twentytwentyfive
 wp theme activate rhin-roues
 wp language core install fr_FR --activate
 wp language plugin install woocommerce fr_FR
 docker compose run --rm -T cli tar -xzf "/sauvegardes/$MEDIAS" -C /var/www/html/wp-content
 wp eval-file /scripts/mailpit.php
+wp eval-file /scripts/consentement.php
 wp rewrite flush
 
 echo "Restauration terminee : $NEW_URL"
