@@ -5,8 +5,11 @@ cd "$(dirname "$0")/.."
 
 OLD_URL="${OLD_URL:-http://localhost:8080}"
 NEW_URL="${NEW_URL:-http://localhost:8080}"
-BASE="$(basename "$(ls -t sauvegardes/base-*.sql | head -1)")"
-MEDIAS="$(basename "$(ls -t sauvegardes/medias-*.tar.gz | head -1)")"
+BASE="$(basename "$(ls -1 sauvegardes/base-*.sql | sort | tail -n 1)")"
+DATE="${BASE#base-}"
+DATE="${DATE%.sql}"
+MEDIAS="medias-${DATE}.tar.gz"
+
 wp() { docker compose run --rm -T cli wp "$@"; }
 
 docker compose up -d
@@ -19,12 +22,14 @@ if [ "$OLD_URL" != "$NEW_URL" ]; then
 fi
 
 wp plugin install woocommerce --activate
+wp plugin install woocommerce-gateway-stripe --activate
 wp theme install twentytwentyfive
 wp theme activate rhin-roues
 wp language core install fr_FR --activate
 wp language plugin install woocommerce fr_FR
 docker compose run --rm -T cli tar -xzf "/sauvegardes/$MEDIAS" -C /var/www/html/wp-content
 wp eval-file /scripts/mailpit.php
+wp eval-file /scripts/consentement.php
 wp rewrite flush
 
 echo "Restauration terminee : $NEW_URL"
