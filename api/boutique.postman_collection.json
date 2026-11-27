@@ -39,7 +39,8 @@
           { "key": "Cart-Token", "value": "{{cartToken}}" },
           { "key": "Content-Type", "value": "application/json" }
         ],
-        "body": { "mode": "raw", "raw": "{\"id\\": 11, \"quantity\": 1}", "options": { "raw": { "language": "json" } } },
+
+        "body": { "mode": "raw", "raw": "{\"id\": 11, \"quantity\": 1}", "options": { "raw": { "language": "json" } } },
         "url": "{{baseUrl}}/wp-json/wc/store/v1/cart/add-item"
       }
     },
