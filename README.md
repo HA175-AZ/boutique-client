@@ -46,6 +46,7 @@ boutique-client/
 ├── README.md
 ├── TACHES.md                # Répartition du travail
 ├── api/                    # Collection Postman
+├── captures/               # Captures des tests et démonstrations
 ├── charte/                 # Charte et logo
 ├── images/                 # Images du catalogue
 ├── sauvegardes/            # Exports de démonstration SQL et médias
@@ -57,7 +58,7 @@ boutique-client/
 └── theme/rhin-roues/        # Thème, modèles, styles et polices
 ```
 
-Les répertoires `captures/` et le fichier `images/SOURCES.md` sont à compléter pour le rendu. La note d'analyse `NOTE.md` est un livrable distinct.
+Le dossier `captures/` contient neuf captures de démonstration (voir section 10). Le fichier `images/SOURCES.md` et la note d'analyse `NOTE.md` sont des livrables distincts, à intégrer par les membres responsables.
 
 ## 3. Installation et lancement
 
@@ -211,7 +212,7 @@ npx newman run api/boutique.postman_collection.json --verbose
 
 Ne pas publier les jetons ou les coordonnées présents dans les journaux. La collection crée une commande de test et peut modifier le stock ; utiliser une base de démonstration.
 
-**Résultat observé le 27 novembre 2026 :** 5 requêtes exécutées, 10 assertions réussies, 0 échec. Ce résultat précède l'intégration finale de Stripe et du consentement : la collection doit être relancée sur la version finale avant le rendu.
+**Résultat observé le 27 novembre 2026 :** 5 requêtes exécutées, 10 assertions réussies, 0 échec. Une nouvelle exécution a été réalisée après les modifications locales et photographiée dans [la capture Newman](captures/08-newman.png). Le résultat de cette seconde exécution est à vérifier sur la capture. Un dernier contrôle sur la version fusionnée est recommandé.
 
 Documentation : [Store API](https://developer.woocommerce.com/docs/apis/store-api/) · [Cart-Token](https://developer.woocommerce.com/docs/apis/store-api/cart-tokens/) · [Authentification REST](https://developer.woocommerce.com/docs/apis/rest-api/authentication/).
 
@@ -219,7 +220,7 @@ Documentation : [Store API](https://developer.woocommerce.com/docs/apis/store-ap
 
 | Mesure | Risque couvert | État |
 | --- | --- | --- |
-| Exclure `.env`, les clés API et Stripe du dépôt ; vérifier les exports | Fuite de secrets et accès non autorisé | `.env` ignoré ; audit global à finaliser |
+| Exclure `.env`, les clés API et Stripe du dépôt ; vérifier les exports | Fuite de secrets et accès non autorisé | `.env` ignoré et absent des fichiers suivis ; aucune clé détectée par la recherche ciblée |
 | Mots de passe forts et distincts, rôles limités au strict nécessaire | Compromission de comptes et privilèges excessifs | À appliquer sur chaque installation |
 | Contrôler l'accès à l'API d'administration | Consultation non autorisée des données de commande | Test sans clé : HTTP 401 |
 | HTTPS, SFTP et certificat valide | Interception des identifiants et données clients | À appliquer sur l'hébergement distant |
@@ -227,7 +228,7 @@ Documentation : [Store API](https://developer.woocommerce.com/docs/apis/store-ap
 | Restreindre l'accès aux ports de développement et à Mailpit | Exposition de la boutique de test ou des e-mails | À renforcer ; les ports actuels ne sont pas limités à localhost |
 | Sauvegardes privées, hors machine, et tests de restauration | Perte de données, panne et rançongiciel | Sauvegarde locale disponible ; copie externe à configurer |
 
-### Audit Git avant chaque envoi
+### Audit Git réalisé et contrôles avant chaque envoi
 
 ```bash
 git status --short
@@ -235,6 +236,8 @@ git grep -nE 'ck_|cs_|password|DB_PASSWORD'
 ```
 
 Les noms de variables et les exemples sans valeur peuvent être des faux positifs. Examiner les résultats, y compris les exports SQL et les fichiers non suivis avant de les ajouter. Cette recherche ne constitue pas un audit exhaustif ; vérifier également les clés Stripe, les données personnelles et l'historique Git si nécessaire. Si un secret a été publié, le révoquer ou le renouveler.
+
+Le 27 novembre 2026, la recherche ciblée des clés WooCommerce et Stripe dans les fichiers suivis et les modifications de l’historique Git local n’a détecté aucune correspondance. Aucun commit concernant `.env` n’a été trouvé dans les références locales examinées. Les trois adresses e-mail extraites des exports SQL des 25 et 26 novembre utilisent des domaines réservés aux exemples. Ces contrôles ne prouvent pas à eux seuls l’absence de tout secret ou de toute donnée personnelle.
 
 Le dépôt doit contenir seulement des sauvegardes de démonstration assainies. Un export SQL peut inclure des comptes, des hachages de mots de passe, des réglages Stripe et des informations clients. Les archives de médias peuvent aussi contenir des données sensibles. Ne pas publier une sauvegarde brute après des tests personnels ou la connexion d'un compte Stripe.
 
@@ -255,7 +258,7 @@ Le thème et les scripts sont conservés dans Git. Les extensions sont réinstal
 
 Les sauvegardes de démonstration présentes dans le dépôt sont datées des 25 et 26 novembre 2026. Pour restaurer un couple compatible sur une installation de test, utiliser `bash scripts/restauration.sh` (section 3).
 
-### 8.2. Sauvegarde automatique nocturne hors machine — proposition à configurer
+### 8.2. Sauvegarde automatique nocturne hors machine — procédure pour un serveur
 
 Sur un hôte Linux allumé en permanence, prévoir une sauvegarde à 02 h avec une copie SSH vers un serveur de sauvegarde indépendant. Installer `rsync`, configurer une clé SSH dédiée et restreinte, vérifier les droits et le répertoire distant, puis adapter les chemins et l'hôte ci-dessous.
 
@@ -285,7 +288,9 @@ Les sauvegardes externes doivent être privées, protégées en transit et au re
 
 ### 8.3. Alternative : UpdraftPlus
 
-[UpdraftPlus](https://wordpress.org/plugins/updraftplus/) facilite la planification, la restauration depuis l'administration et la sauvegarde de la base, des extensions, des thèmes et des médias vers plusieurs destinations distantes. Certaines destinations et fonctions avancées nécessitent une offre payante. Notre solution Bash + WP-CLI est simple à inspecter, versionner et intégrer à Docker, mais nécessite de configurer séparément la planification, le transfert hors machine et la rétention. UpdraftPlus ne remplace ni la gestion Git du thème, ni les scripts de configuration, ni un test réel de restauration. L'extension n'est pas installée dans le projet à ce stade.
+[UpdraftPlus](https://wordpress.org/plugins/updraftplus/) facilite la planification, la restauration depuis l'administration et la sauvegarde de la base, des extensions, des thèmes et des médias vers plusieurs destinations distantes. Certaines destinations et fonctions avancées nécessitent une offre payante. Notre solution Bash + WP-CLI est simple à inspecter, versionner et intégrer à Docker, mais nécessite de configurer séparément la planification, le transfert hors machine et la rétention. UpdraftPlus ne remplace ni la gestion Git du thème, ni les scripts de configuration, ni un test réel de restauration. La restauration habituelle reste indépendante de cette extension et peut être lancée même si l’administration WordPress est inaccessible, contrairement à la procédure standard d’UpdraftPlus depuis l’interface.
+
+**Test réalisé le 27 novembre 2026 :** UpdraftPlus 1.26.16 a été installé et activé dans Docker. Une sauvegarde manuelle a abouti, comprenant la base de données, les extensions, les thèmes, les médias, les extensions obligatoires (mu-plugins) et les autres fichiers. Voir [la preuve de réussite](captures/09-updraftplus.png). Les archives restent privées dans le volume WordPress et ne sont pas incluses dans Git. L’extension est utilisée ici à titre de comparaison ; elle n’est pas indispensable à la restauration par script.
 
 ## 9. Déploiement envisagé sur cPanel
 
@@ -302,7 +307,7 @@ Cette procédure est une proposition de déploiement sur un hébergement compati
 
 Référence : [Documentation cPanel sur SSL/TLS](https://docs.cpanel.net/cpanel/security/ssl-tls-status/).
 
-## 10. Tests réalisés et éléments à finaliser
+## 10. Résultats des tests et preuves de fonctionnement
 
 | Scénario | État |
 | --- | --- |
@@ -312,28 +317,30 @@ Référence : [Documentation cPanel sur SSL/TLS](https://docs.cpanel.net/cpanel/
 | Paiement Stripe simulé : antivol 39 € + livraison 8,28 € | Commande de 47,28 € au statut « En cours » |
 | Consentement aux CGV | Fonctionnement confirmé ; script testé pour l'activation et la réexécution |
 | Newman | 10/10 assertions lors du test initial |
-| Vue mobile à 390 px | À vérifier et capturer |
-| Restauration complète après intégration Stripe et CGV | À retester dans une installation isolée |
-| Newman après les derniers changements | À relancer |
-| Webhooks, déploiement cPanel, sauvegarde distante | Non validés à ce stade |
+| Vue mobile à 390 px | Page d’accueil vérifiée visuellement ; aucun débordement horizontal visible sur la capture |
+| Restauration complète après intégration Stripe et CGV | Syntaxe du script vérifiée ; test complet recommandé après fusion |
+| Newman après les derniers changements locaux | Nouvelle exécution capturée ; voir `08-newman.png` |
+| UpdraftPlus | Sauvegarde manuelle réussie |
+| Audit Git ciblé | Aucune clé détectée ; adresses des exports SQL fictives |
+| Webhooks, déploiement cPanel, sauvegarde distante | Non mis en service dans cet environnement de démonstration |
 
-### Captures d'écran à ajouter
+### Captures d'écran
 
-Placer au minimum les six captures suivantes dans `captures/`. Utiliser des données fictives et masquer les secrets, jetons et informations personnelles.
+Neuf fichiers de capture sont disponibles dans `captures/`, dont les six demandés pour le rendu. Les captures doivent rester exemptes de secrets, jetons et informations personnelles.
 
-| Fichier prévu | Contenu |
+| Capture | Contenu |
 | --- | --- |
-| `captures/01-accueil.png` | Page d'accueil de la boutique |
-| `captures/02-fiche-produit.png` | Fiche avec prix, galerie et variations |
-| `captures/03-panier.png` | Panier, frais et total |
-| `captures/04-commande.png` | Confirmation de commande ou parcours de validation |
-| `captures/05-mobile-390.png` | Boutique en largeur de 390 px |
-| `captures/06-restauration-docker.png` | Boutique restaurée et preuve de fonctionnement Docker |
-| `captures/07-mailpit.png` | E-mail de commande (complément) |
-| `captures/08-newman.png` | Résultat des assertions (complément) |
-| `captures/09-stripe-test.png` | Paiement simulé et statut de la commande (complément) |
+| [01-accueil.png](captures/01-accueil.png) | Page d'accueil de la boutique |
+| [02-fiche-produit.png](captures/02-fiche-produit.png) | Fiche avec prix, galerie et variations |
+| [03-panier.png](captures/03-panier.png) | Panier, frais et total |
+| [04-commande.png](captures/04-commande.png) | Confirmation de commande ou parcours de validation |
+| [05-mobile-390px.png](captures/05-mobile-390px.png) | Boutique en largeur de 390 px |
+| [06-restauration-docker.png](captures/06-restauration-docker.png) | Boutique restaurée et preuve de fonctionnement Docker |
+| [07-mailpit.png](captures/07-mailpit.png) | E-mail de commande (complément) |
+| [08-newman.png](captures/08-newman.png) | Résultat des assertions (complément) |
+| [09-updraftplus.png](captures/09-updraftplus.png) | Sauvegarde UpdraftPlus réussie (complément) |
 
-Ces noms sont proposés pour le rendu : les fichiers ne sont pas encore présents dans l'arborescence fournie. Ajouter les liens ou aperçus Markdown après leur création.
+Les six premières captures répondent aux catégories demandées ; les trois suivantes complètent les preuves de fonctionnement.
 
 ## 11. Sources des images
 

@@ -1,4 +1,21 @@
-﻿/.env
-/wp_data/
+# Configuration locale et secrets
+/.env
+/.env.*
+!/.env.example
 
+# Fichiers WordPress locaux
+/wp_data/
+/wp-admin/
+/wp-includes/
+/wp-content/
+/wp-config.php
+
+# Images originales
 /images_originaux/
+
+# Fichiers temporaires
+*.log
+*.tmp
+*:Zone.Identifier
+.DS_Store
+Thumbs.db
